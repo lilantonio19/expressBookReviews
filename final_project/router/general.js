@@ -84,16 +84,31 @@ const fetchData = async (path) => {
   }
 };
 
-// Get all books
-const getAllBooks = async () => fetchData("/");
+// Get all books: async function with a callback(error, books)
+const getAllBooks = async (callback) => {
+  try {
+    const books = await fetchData("/");
+    callback(null, books);
+  } catch (error) {
+    callback(error);
+  }
+};
 
-// Get book details by ISBN
-const getBookByISBN = async (isbn) => fetchData(`/isbn/${encodeURIComponent(isbn)}`);
+// Get book details by ISBN: Promises
+const getBookByISBN = (isbn) =>
+  new Promise((resolve, reject) => {
+    axios.get(`${BASE_URL}/isbn/${encodeURIComponent(isbn)}`)
+      .then((response) => resolve(response.data))
+      .catch((error) => reject(new Error(error.response?.data?.message || error.message)));
+  });
 
-// Get book details by author
-const getBooksByAuthor = async (author) => fetchData(`/author/${encodeURIComponent(author)}`);
+// Get book details by author: Promises
+const getBooksByAuthor = (author) =>
+  axios.get(`${BASE_URL}/author/${encodeURIComponent(author)}`)
+    .then((response) => response.data)
+    .catch((error) => Promise.reject(new Error(error.response?.data?.message || error.message)));
 
-// Get book details by title
+// Get book details by title: async/await
 const getBooksByTitle = async (title) => fetchData(`/title/${encodeURIComponent(title)}`);
 
 module.exports.general = public_users;
